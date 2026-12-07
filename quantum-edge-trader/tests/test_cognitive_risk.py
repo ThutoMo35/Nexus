@@ -18,7 +18,7 @@ def test_pipeline_records_episode_with_market_event_time(tmp_path):
     with MemoryForest(tmp_path/"m.sqlite") as memory:
         result=evaluate_with_memory(bars,instrument="XAUUSD",memory=memory)
         assert result["context"]["ready"]
-        row=memory.db.execute("select created from memories where source="hunter_gatherer"").fetchone()
+        row=memory.db.execute("select created from memories where source='hunter_gatherer'").fetchone()
         assert row[0]==event_ts
 
 def test_backtest_memory_cutoff_excludes_future_episode(tmp_path):

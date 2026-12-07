@@ -12,7 +12,9 @@ def evaluate_with_memory(bars: list[Bar], *, instrument: str, timeframe: str="M1
                          atr_multiple: float=1.3, session: str|None=None,
                          as_of: float|None=None) -> dict:
     """Only pass completed bars. Memory is capped context, never an execution command."""
-    if memory is not None:\n        seed_trading_knowledge(memory)\n    context=collect_market_intelligence(bars,instrument=instrument,timeframe=timeframe,
+    if memory is not None:
+        seed_trading_knowledge(memory)
+    context=collect_market_intelligence(bars,instrument=instrument,timeframe=timeframe,
                                         session=session,memory=memory,as_of=as_of)
     if not context.get("ready"):
         return {"signal":None,"context":context,"status":"insufficient_data"}

@@ -1,0 +1,43 @@
+system:
+  name: Quantum Edge Trader
+  timezone: Africa/Gaborone
+  mode: paper
+  symbols: [XAUUSD, EURUSD]
+  timeframe: M15
+strategy:
+  range_candles: 2
+  minimum_score: 6
+  minimum_rr: 1.8
+  atr_period: 14
+  atr_stop_multiple: 1.3
+  breakout_buffer_atr: 0.03
+  require_retest: false
+sessions:
+  observation_times: ["05:30", "14:00"]
+  active_windows: [["07:00", "11:30"], ["14:00", "18:00"]]
+  avoid_windows: [["23:50", "00:20"]]
+  preferred_weekdays: [1, 2, 3, 4]
+  cautious_weekdays: [0, 4]
+  friday_cutoff: "16:00"
+risk:
+  risk_per_trade_pct: 0.25
+  daily_loss_limit_pct: 1.0
+  max_open_risk_pct: 0.75
+  max_trades_per_day: 4
+  max_spread_points: 45
+  max_slippage_points: 20
+  max_lots: 2.0
+  min_lots: 0.01
+  lot_step: 0.01
+  execution_mode: paper
+  live_trading_enabled: false
+  require_demo_approval: true
+quantum_inspired:
+  enabled: false
+  iterations: 300
+  temperature: 1.0
+  cooling: 0.985
+broker:
+  mt5_enabled: false
+  mt4_bridge_url: http://127.0.0.1:8765
+  symbol_aliases: {XAUUSD: XAUUSD, EURUSD: EURUSD}

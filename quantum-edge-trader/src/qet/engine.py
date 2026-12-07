@@ -76,7 +76,11 @@ def detect_signal(bars: Sequence[Bar], *, minimum_score: int=6, minimum_rr: floa
     if profile_bias==side: score+=1; reasons.append("volume-profile bias aligned")
     elif profile_bias in ("long","short") and profile_bias!=side:
         score-=1; reasons.append("profile conflict")
-    # Historical memory is a capped context feature; it cannot create a signal or bypass filters.\n    alignment=max(-1.0,min(1.0,float(memory_alignment)))\n    if alignment>=0.5: score+=1; reasons.append("historical memory modestly supports setup")\n    elif alignment<=-0.5: score-=1; reasons.append("historical memory warns of adverse outcomes")\n    if score<minimum_score: return None
+    # Historical memory is a capped context feature; it cannot create a signal or bypass filters.
+    alignment=max(-1.0,min(1.0,float(memory_alignment)))
+    if alignment>=0.5: score+=1; reasons.append("historical memory modestly supports setup")
+    elif alignment<=-0.5: score-=1; reasons.append("historical memory warns of adverse outcomes")
+    if score<minimum_score: return None
     entry=trigger.close
     distance=max(volatility*atr_multiple,abs(entry-hi) if side=="long" else abs(lo-entry))
     stop=entry-distance if side=="long" else entry+distance
@@ -92,6 +96,7 @@ def liquidity_sweep(bars: Sequence[Bar], lookback: int=20) -> str|None:
     return None
 
 def volume_profile(bars: Sequence[Bar], bins: int=24) -> dict:
+    if bins < 1: raise ValueError("bins must be at least 1")
     if not bars: return {"poc":None,"value_area_low":None,"value_area_high":None}
     low=min(b.low for b in bars); high=max(b.high for b in bars)
     if high<=low: return {"poc":low,"value_area_low":low,"value_area_high":high}

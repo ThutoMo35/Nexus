@@ -54,3 +54,12 @@ def test_execution_kill_switch_and_invalid_order():
 def test_signal_rejects_insufficient_or_blocked_data():
     assert detect_signal(bars_fixture(10)) is None
     assert detect_signal(bars_fixture(),session_ok=False) is None
+
+def test_guarded_execution_blocks_daily_loss_before_broker_call():
+    from qet.risk import RiskLimits
+    adapter=FakeAdapter(); gateway=ExecutionGateway(adapter)
+    result=gateway.execute_guarded(symbol="XAUUSD",side="long",volume=.01,
+      stop_loss=1990,take_profit=2020,daily_pnl_pct=-1.0,open_risk_pct=0,
+      trades_today=0,limits=RiskLimits(),mode="paper")
+    assert not result.accepted and result.status=="blocked"
+    assert adapter.calls==0

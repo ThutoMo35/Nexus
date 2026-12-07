@@ -19,12 +19,18 @@ Run python bootstrap.py (Windows) or python3 bootstrap.py (Linux/macOS). It crea
 - python -m qet.cli doctor
 - python -m qet.cli demo
 - python -m pytest
+- qet-memory stats
+- qet-memory toc
+- qet-memory recall "XAUUSD distribution liquidity sweep"
 
 MT5 optional install: python -m pip install -e ".[mt5]" from inside the venv on Windows.
 MT4: install and compile the bridge EA in MetaEditor, enable local WebRequest, and run the bridge service.
 
 ## Defaults
 Symbols XAUUSD/EURUSD; M15; risk 0.25%; daily stop 1%; target 1.8R; ATR stop 1.3; minimum score 6/10; paper execution.
+
+## Brain-inspired memory forest
+A local SQLite memory system stores short-term episodes, long-term knowledge, long-short associations and long-long associations. Memories are indexed by a hierarchical tree/branch table of contents and retrieved by text relevance, instrument, timeframe, regime, session, confidence, importance, recency and recorded outcome. Associations connect related episodes. Outcome feedback and controlled consolidation promote significant short-term experiences into durable knowledge. Use qet-memory toc, qet-memory stats and qet-memory recall. Backtests must use decision-time cutoffs to prevent future-memory leakage. Memory is evidence, never an override for risk controls.
 
 ## Quantum-inspired
 Optional simulated annealing/QUBO-like parameter search is classical computation, not quantum computing and not a guaranteed trading edge. Disabled by default.

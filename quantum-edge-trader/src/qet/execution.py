@@ -19,6 +19,23 @@ class ExecutionGateway:
     """Paper is local; demo requires a confirmed demo account; live needs two explicit gates."""
     def __init__(self, adapter: OrderAdapter|None=None):
         self.adapter=adapter
+    def execute_guarded(self, *, symbol: str, side: str, volume: float,
+                        stop_loss: float, take_profit: float, daily_pnl_pct: float,
+                        open_risk_pct: float, trades_today: int, limits,
+                        mode: str="paper", live_enabled: bool=False,
+                        demo_approved: bool=False, account_is_demo: bool|None=None,
+                        kill_switch: bool=False) -> ExecutionResult:
+        from qet.risk import trading_allowed
+        allowed,reason=trading_allowed(execution_mode=mode,live_enabled=live_enabled,
+          demo_approved=demo_approved,daily_pnl_pct=daily_pnl_pct,
+          open_risk_pct=open_risk_pct,trades_today=trades_today,
+          limits=limits,kill_switch=kill_switch)
+        if not allowed:
+            return ExecutionResult(False,mode,"blocked",message=reason)
+        return self.execute(symbol=symbol,side=side,volume=volume,stop_loss=stop_loss,
+          take_profit=take_profit,mode=mode,live_enabled=live_enabled,
+          demo_approved=demo_approved,account_is_demo=account_is_demo,
+          kill_switch=kill_switch)
     def execute(self, *, symbol: str, side: str, volume: float, stop_loss: float,
                 take_profit: float, mode: str="paper", live_enabled: bool=False,
                 demo_approved: bool=False, account_is_demo: bool|None=None,

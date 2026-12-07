@@ -1,0 +1,35 @@
+# Quantum Edge Trader (QET) 0.1.0
+
+Local-first M15 trading research and execution framework. Includes two-closed-candle range breakout, session filters, SMC/ICT-style context, tick-volume profile approximation, risk sizing, paper mode and optional MT5/MT4 adapters.
+
+Safety: no strategy guarantees profit. Paper mode is default; live execution is locked until explicitly enabled and demo-approved. MT5 Python integration is Windows/terminal dependent. MT4 requires a separately installed local EA bridge. Never commit credentials.
+
+## Strategy
+- On a completed M15 candle, define range from the two immediately preceding completed candles.
+- Wait for a close outside that range; wick-only sweeps are context, not entries.
+- Score displacement, relative tick volume, HTF trend, session, profile bias and retest.
+- Calculate invalidation/ATR stop, R-multiple target and broker-metadata-based lot sizing.
+- Reject poor sessions, spread, news blocks, daily loss breaches and excessive exposure.
+
+## Botswana time
+Default timezone Africa/Gaborone (UTC+2). Observation anchors: 05:30 and 14:00. These are monitoring anchors, not guaranteed profitable times. London/New York windows and UK daylight-saving conversion can be configured separately. Weekday heuristics are starting hypotheses and must be validated per symbol/broker.
+
+## Install
+Run python bootstrap.py (Windows) or python3 bootstrap.py (Linux/macOS). It creates .venv and installs only into that environment. Then run:
+- python -m qet.cli doctor
+- python -m qet.cli demo
+- python -m pytest
+
+MT5 optional install: python -m pip install -e ".[mt5]" from inside the venv on Windows.
+MT4: install and compile the bridge EA in MetaEditor, enable local WebRequest, and run the bridge service.
+
+## Defaults
+Symbols XAUUSD/EURUSD; M15; risk 0.25%; daily stop 1%; target 1.8R; ATR stop 1.3; minimum score 6/10; paper execution.
+
+## Quantum-inspired
+Optional simulated annealing/QUBO-like parameter search is classical computation, not quantum computing and not a guaranteed trading edge. Disabled by default.
+
+## Roadmap
+Historical data/backtester with spread and commissions; walk-forward/Monte Carlo; calibrated ML regime model; demo execution reconciliation; optional low-cost heuristic optimization; dashboard and alerts.
+
+Research software only; not financial advice.

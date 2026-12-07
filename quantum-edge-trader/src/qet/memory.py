@@ -9,8 +9,10 @@ def tokens(value: str) -> set[str]:
 
 class MemoryForest:
     """Four horizons: short, long, long-short associative, long-long associative."""
-    def __init__(self,path="data/memory/qet_memory.sqlite3"):
-        self.path=Path(path); self.path.parent.mkdir(parents=True,exist_ok=True)
+    def __init__(self,path=None):
+        project_root=Path(__file__).resolve().parents[2]
+        self.path=Path(path) if path is not None else project_root/"data/memory/qet_memory.sqlite3"
+        self.path.parent.mkdir(parents=True,exist_ok=True)
         self.db=sqlite3.connect(self.path); self.db.row_factory=sqlite3.Row; self._init()
     def __enter__(self): return self
     def __exit__(self,*args): self.close()
@@ -47,10 +49,11 @@ class MemoryForest:
         self.db.commit()
     def remember(self,*,title,content,horizon="short",tree="market",branch="unclassified",
                  tags=None,instrument=None,timeframe=None,regime=None,session=None,
-                 outcome=None,pnl_r=None,confidence=.5,importance=.5,source="system",metadata=None):
+                 outcome=None,pnl_r=None,confidence=.5,importance=.5,source="system",metadata=None,created_at=None):
         if horizon not in {"short","long","long_short","long_long"}:
             raise ValueError("horizon must be short, long, long_short, or long_long")
-        now=float(created_at) if created_at is not None else time.time()\n        mid=uuid.uuid4().hex; taglist=sorted(set(tags or []))
+        now=float(created_at) if created_at is not None else time.time()
+        mid=uuid.uuid4().hex; taglist=sorted(set(tags or []))
         self.db.execute("""INSERT INTO memories
           (id,created,updated,horizon,tree,branch,title,content,tags,instrument,timeframe,regime,
            session,outcome,pnl_r,confidence,importance,source,metadata)

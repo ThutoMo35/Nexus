@@ -47,11 +47,24 @@ def detect_signal(bars: Sequence[Bar], *, minimum_score: int=6, minimum_rr: floa
                   news_blocked: bool=False, profile_bias: str="neutral",
                   require_retest: bool=False) -> Signal|None:
     if len(bars)<20 or not session_ok or not spread_ok or news_blocked: return None
-    hi,lo=two_candle_range(bars); trigger=bars[-1]
     volatility=max(atr(bars[:-1],14),1e-9); buffer=volatility*breakout_buffer_atr
-    side="long" if trigger.close>hi+buffer else "short" if trigger.close<lo-buffer else ""
-    if not side: return None
-    reasons=["M15 close outside two-candle range"]; score=2
+    if require_retest:
+        # Two bars form the range, the penultimate bar breaks it, the final bar retests it.
+        range_bars=bars[-4:-2]; breakout=bars[-2]; trigger=bars[-1]
+        hi=max(x.high for x in range_bars); lo=min(x.low for x in range_bars)
+        side="long" if breakout.close>hi+buffer else "short" if breakout.close<lo-buffer else ""
+        if not side: return None
+        level=hi if side=="long" else lo; tol=volatility*.15
+        touched=trigger.low<=level+tol and trigger.high>=level-tol
+        held=trigger.close>level if side=="long" else trigger.close<level
+        if not touched or not held: return None
+        reasons=["M15 range break followed by successful retest","retest close held breakout level"]
+    else:
+        hi,lo=two_candle_range(bars); trigger=bars[-1]
+        side="long" if trigger.close>hi+buffer else "short" if trigger.close<lo-buffer else ""
+        if not side: return None
+        reasons=["M15 close outside two-candle range"]
+    score=2
     if abs(trigger.close-trigger.open)>=volatility*.55:
         score+=1; reasons.append("displacement body")
     volumes=[b.tick_volume for b in bars[-21:-1] if b.tick_volume>0]
@@ -63,11 +76,6 @@ def detect_signal(bars: Sequence[Bar], *, minimum_score: int=6, minimum_rr: floa
     if profile_bias==side: score+=1; reasons.append("volume-profile bias aligned")
     elif profile_bias in ("long","short") and profile_bias!=side:
         score-=1; reasons.append("profile conflict")
-    if require_retest:
-        prior=bars[-2]; level=hi if side=="long" else lo; tol=volatility*.15
-        touched=prior.low<=level+tol and prior.high>=level-tol
-        if not touched: return None
-        score+=1; reasons.append("breakout retest confirmed")
     if score<minimum_score: return None
     entry=trigger.close
     distance=max(volatility*atr_multiple,abs(entry-hi) if side=="long" else abs(lo-entry))

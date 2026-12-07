@@ -53,7 +53,10 @@ def collect_market_intelligence(bars: Sequence[Bar], *, instrument: str,
     if memory is not None:
         title=f"{instrument} {timeframe} {regime} {sweep or 'no_sweep'}"
         content=("Market episode: "+str(episode))
-        event_time=latest.time\n        if event_time.tzinfo is None: event_time=event_time.replace(tzinfo=timezone.utc)\n        event_ts=event_time.timestamp()\n        current_id=memory.remember(title=title,content=content,horizon="short",
+        event_time=latest.time
+        if event_time.tzinfo is None: event_time=event_time.replace(tzinfo=timezone.utc)
+        event_ts=event_time.timestamp()
+        current_id=memory.remember(title=title,content=content,horizon="short",
           tree="market_structure",branch=(sweep or regime),tags=[regime,sweep or "no_sweep",direction],
           instrument=instrument,timeframe=timeframe,regime=regime,session=session,
           confidence=0.5,importance=min(1.0,0.35+min(displacement,2.0)*0.2),

@@ -1,7 +1,7 @@
 """Hunter/gatherer market intelligence: observe, classify, index and recall episodes."""
 from __future__ import annotations
 from statistics import mean, pstdev
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Sequence
 from qet.engine import Bar, atr, liquidity_sweep, volume_profile
 
@@ -53,15 +53,15 @@ def collect_market_intelligence(bars: Sequence[Bar], *, instrument: str,
     if memory is not None:
         title=f"{instrument} {timeframe} {regime} {sweep or 'no_sweep'}"
         content=("Market episode: "+str(episode))
-        current_id=memory.remember(title=title,content=content,horizon="short",
+        event_time=latest.time\n        if event_time.tzinfo is None: event_time=event_time.replace(tzinfo=timezone.utc)\n        event_ts=event_time.timestamp()\n        current_id=memory.remember(title=title,content=content,horizon="short",
           tree="market_structure",branch=(sweep or regime),tags=[regime,sweep or "no_sweep",direction],
           instrument=instrument,timeframe=timeframe,regime=regime,session=session,
           confidence=0.5,importance=min(1.0,0.35+min(displacement,2.0)*0.2),
-          source="hunter_gatherer",metadata=episode)
+          source="hunter_gatherer",metadata=episode,created_at=event_ts)
         memory_matches=memory.retrieve(
           f"{instrument} {timeframe} {regime} {sweep or ''} {direction}",
           instrument=instrument,timeframe=timeframe,regime=regime,session=session,
-          limit=8,as_of=as_of
+          limit=8,as_of=(as_of if as_of is not None else event_ts)
         )
         # Only already-observed outcomes count. Keep the memory contribution small.
         evidence=[m for m in memory_matches if m.get("outcome") in ("win","loss","validated")]

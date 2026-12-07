@@ -2,6 +2,7 @@
 from __future__ import annotations
 from qet.engine import Bar, detect_signal
 from qet.hunter_gatherer import collect_market_intelligence
+from qet.knowledge import seed_trading_knowledge
 
 def evaluate_with_memory(bars: list[Bar], *, instrument: str, timeframe: str="M15",
                          memory=None, trend: str="neutral", session_ok: bool=True,
@@ -11,7 +12,7 @@ def evaluate_with_memory(bars: list[Bar], *, instrument: str, timeframe: str="M1
                          atr_multiple: float=1.3, session: str|None=None,
                          as_of: float|None=None) -> dict:
     """Only pass completed bars. Memory is capped context, never an execution command."""
-    context=collect_market_intelligence(bars,instrument=instrument,timeframe=timeframe,
+    if memory is not None:\n        seed_trading_knowledge(memory)\n    context=collect_market_intelligence(bars,instrument=instrument,timeframe=timeframe,
                                         session=session,memory=memory,as_of=as_of)
     if not context.get("ready"):
         return {"signal":None,"context":context,"status":"insufficient_data"}

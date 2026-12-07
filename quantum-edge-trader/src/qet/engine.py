@@ -45,7 +45,7 @@ def detect_signal(bars: Sequence[Bar], *, minimum_score: int=6, minimum_rr: floa
                   atr_multiple: float=1.3, breakout_buffer_atr: float=.03,
                   trend: str="neutral", session_ok: bool=True, spread_ok: bool=True,
                   news_blocked: bool=False, profile_bias: str="neutral",
-                  require_retest: bool=False) -> Signal|None:
+                  require_retest: bool=False, memory_alignment: float=0.0) -> Signal|None:
     if len(bars)<20 or not session_ok or not spread_ok or news_blocked: return None
     volatility=max(atr(bars[:-1],14),1e-9); buffer=volatility*breakout_buffer_atr
     if require_retest:
@@ -76,7 +76,7 @@ def detect_signal(bars: Sequence[Bar], *, minimum_score: int=6, minimum_rr: floa
     if profile_bias==side: score+=1; reasons.append("volume-profile bias aligned")
     elif profile_bias in ("long","short") and profile_bias!=side:
         score-=1; reasons.append("profile conflict")
-    if score<minimum_score: return None
+    # Historical memory is a capped context feature; it cannot create a signal or bypass filters.\n    alignment=max(-1.0,min(1.0,float(memory_alignment)))\n    if alignment>=0.5: score+=1; reasons.append("historical memory modestly supports setup")\n    elif alignment<=-0.5: score-=1; reasons.append("historical memory warns of adverse outcomes")\n    if score<minimum_score: return None
     entry=trigger.close
     distance=max(volatility*atr_multiple,abs(entry-hi) if side=="long" else abs(lo-entry))
     stop=entry-distance if side=="long" else entry+distance

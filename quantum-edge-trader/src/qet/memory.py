@@ -50,7 +50,7 @@ class MemoryForest:
                  outcome=None,pnl_r=None,confidence=.5,importance=.5,source="system",metadata=None):
         if horizon not in {"short","long","long_short","long_long"}:
             raise ValueError("horizon must be short, long, long_short, or long_long")
-        now=time.time(); mid=uuid.uuid4().hex; taglist=sorted(set(tags or []))
+        now=float(created_at) if created_at is not None else time.time()\n        mid=uuid.uuid4().hex; taglist=sorted(set(tags or []))
         self.db.execute("""INSERT INTO memories
           (id,created,updated,horizon,tree,branch,title,content,tags,instrument,timeframe,regime,
            session,outcome,pnl_r,confidence,importance,source,metadata)
